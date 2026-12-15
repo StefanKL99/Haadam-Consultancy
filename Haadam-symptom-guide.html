@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+    <head>
+        <meta charset="utf-8">
+        <title>What are you seeing? | Haadam symptom guide</title>
+        <meta name="claude:search" content="Interactive symptom guide prototype for an independent building surveyor's website. A visitor picks a problem such as cracks, damp and mould, leaks, roof defects or a repair quote, answers three questions, and gets likely causes, a priority level and next steps. Drawn in a technical-drawing style, with an enquiry form that carries the answers over.">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@500;600&display=swap">
+        <style>
+            :root {
+                --paper: #F2F5F6;
+                --panel: #FFFFFF;
+                --ink: #15283B;
+                --mute: #4B6073;
+                --line: #9FB0BE;
+                --accent: #0E7C86;
+                --accent-ink: #FFFFFF;
+                --ok: #2F7D4F;
+                --warn: #9A6200;
+                --alert: #B3402F;
+                --serif: "Source Serif 4",Georgia,"Times New Roman",serif;
+                --sans: "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top,0px);
+                padding-bottom: env(safe-area-inset-bottom,0px)
+            }
+
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme="light"]) {
+                    --paper:#101A24;
+                    --panel: #16232F;
+                    --ink: #E6EDF2;
+                    --mute: #9FB3C2;
+                    --line: #3E5163;
+                    --accent: #4FC3CC;
+                    --accent-ink: #0B1620;
+                    --ok: #6CC38D;
+                    --warn: #E0A23A;
+                    --alert: #F0877A
+                }
+            }
+
+            :root[data-theme="dark"] {
+                --paper: #101A24;
+                --panel: #16232F;
+                --ink: #E6EDF2;
+                --mute: #9FB3C2;
+                --line: #3E5163;
+                --accent: #4FC3CC;
+                --accent-ink: #0B1620;
+                --ok: #6CC38D;
+                --warn: #E0A23A;
+                --alert: #F0877A
+            }
+
+            *,*::before,*::after {
+                box-sizing: inherit
+            }
+
+            html {
+                scroll-padding-top: env(safe-area-inset-top,0px)
+            }
+
+            body {
+                margin: 0;
+                background: var(--paper);
+                color: var(--ink);
+                font: 400 16px/1.55 var(--sans);
+                -webkit-font-smoothing: antialiased
+            }
+
+            .top {
+                max-width: 1040px;
+                margin: 0 auto;
+                padding: 20px 20px 0;
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                font-size: 14px;
+                color: var(--mute)
+            }
+
+            .top b {
+                color: var(--ink);
+                font-weight: 600
+            }
+
+            .wrap {
+                max-width: 1040px;
+                margin: 0 auto;
+                padding: 20px;
+                display: grid;
+                grid-template-columns: minmax(260px,380px) 1fr;
+                gap: 40px;
+                align-items: start
+            }
+
+            .draw {
+                position: sticky;
+                top: 16px
+            }
+
+            .draw svg {
+                width: 100%;
+                height: auto;
+                display: block;
+                border: 1px solid var(--line);
+                background: var(--panel)
+            }
+
+            .draw p {
+                font-size: 14px;
+                color: var(--mute);
+                margin: 10px 0 0;
+                min-height: 3.2em
+            }
+
+            svg .ln {
+                fill: none;
+                stroke: var(--ink);
+                stroke-width: 1.5;
+                stroke-linejoin: round
+            }
+
+            svg .thin {
+                fill: none;
+                stroke: var(--line);
+                stroke-width: 1
+            }
+
+            svg .hl {
+                opacity: 0;
+                transition: opacity .35s
+            }
+
+            svg .hl.on {
+                opacity: 1
+            }
+
+            svg .mk {
+                fill: none;
+                stroke: var(--alert);
+                stroke-width: 2.5;
+                stroke-linecap: round;
+                stroke-linejoin: round
+            }
+
+            svg .mk2 {
+                fill: none;
+                stroke: var(--accent);
+                stroke-width: 2;
+                stroke-dasharray: 5 4;
+                stroke-linecap: round
+            }
+
+            svg .wash {
+                fill: var(--accent);
+                opacity: .18
+            }
+
+            h1,h2 {
+                font-family: var(--serif);
+                font-weight: 600;
+                line-height: 1.15;
+                margin: 0 0 12px;
+                letter-spacing: -.01em
+            }
+
+            h1 {
+                font-size: clamp(30px,4.6vw,42px)
+            }
+
+            h2 {
+                font-size: clamp(24px,3.4vw,30px)
+            }
+
+            h3 {
+                font: 600 17px/1.3 var(--sans);
+                margin: 26px 0 8px
+            }
+
+            h1:focus,h2:focus {
+                outline: none
+            }
+
+            .lead {
+                max-width: 56ch;
+                color: var(--mute);
+                margin: 0 0 22px
+            }
+
+            .rows {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                border-top: 1px solid var(--line)
+            }
+
+            .rows button,.opt {
+                all: unset;
+                box-sizing: border-box;
+                display: block;
+                width: 100%;
+                cursor: pointer;
+                padding: 14px 4px;
+                border-bottom: 1px solid var(--line)
+            }
+
+            .rows button .t {
+                display: block;
+                font-weight: 600
+            }
+
+            .rows button .s {
+                display: block;
+                color: var(--mute);
+                font-size: 14.5px
+            }
+
+            .rows button:hover,.opt:hover {
+                background: color-mix(in srgb,var(--accent) 9%,transparent)
+            }
+
+            .opt {
+                padding: 14px 12px;
+                border: 1px solid var(--line);
+                margin-bottom: 10px;
+                background: var(--panel)
+            }
+
+            .opt:hover {
+                border-color: var(--accent)
+            }
+
+            button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible {
+                outline: 3px solid var(--accent);
+                outline-offset: 2px
+            }
+
+            .step {
+                font-size: 14px;
+                color: var(--mute);
+                margin: 0 0 6px
+            }
+
+            .link {
+                all: unset;
+                cursor: pointer;
+                color: var(--accent);
+                text-decoration: underline;
+                text-underline-offset: 3px;
+                font-size: 15px
+            }
+
+            .link:focus-visible {
+                outline: 3px solid var(--accent);
+                outline-offset: 2px
+            }
+
+            .gauge {
+                display: flex;
+                gap: 6px;
+                margin: 6px 0 10px;
+                max-width: 260px
+            }
+
+            .gauge i {
+                flex: 1;
+                height: 8px;
+                background: var(--line);
+                opacity: .5
+            }
+
+            .gauge i.f {
+                opacity: 1
+            }
+
+            .lv0 .gauge i.f {
+                background: var(--ok)
+            }
+
+            .lv1 .gauge i.f {
+                background: var(--warn)
+            }
+
+            .lv2 .gauge i.f {
+                background: var(--alert)
+            }
+
+            .lv0 .lab {
+                color: var(--ok)
+            }
+
+            .lv1 .lab {
+                color: var(--warn)
+            }
+
+            .lv2 .lab {
+                color: var(--alert)
+            }
+
+            .lab {
+                font-family: var(--serif);
+                font-size: 26px;
+                font-weight: 600;
+                margin: 0
+            }
+
+            .res p {
+                max-width: 60ch;
+                margin: 0 0 8px
+            }
+
+            .cause {
+                border-left: 3px solid var(--accent);
+                padding: 2px 0 2px 14px;
+                margin: 0 0 14px;
+                max-width: 60ch
+            }
+
+            .cause b {
+                display: block
+            }
+
+            .cause span {
+                color: var(--mute);
+                font-size: 15px
+            }
+
+            ul.now {
+                margin: 0;
+                padding-left: 20px;
+                max-width: 60ch
+            }
+
+            ul.now li {
+                margin-bottom: 6px
+            }
+
+            .note {
+                font-size: 13.5px;
+                color: var(--mute);
+                max-width: 60ch;
+                margin-top: 18px
+            }
+
+            .form {
+                border-top: 1px solid var(--line);
+                margin-top: 30px;
+                padding-top: 6px;
+                max-width: 560px
+            }
+
+            label {
+                display: block;
+                font-weight: 500;
+                margin: 14px 0 4px;
+                font-size: 15px
+            }
+
+            input[type=text],input[type=email],textarea {
+                width: 100%;
+                font: inherit;
+                color: var(--ink);
+                background: var(--panel);
+                border: 1px solid var(--line);
+                padding: 10px 12px;
+                border-radius: 0
+            }
+
+            input[type=file] {
+                font: inherit;
+                font-size: 14px;
+                max-width: 100%
+            }
+
+            .sum {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                padding: 10px 14px;
+                font-size: 14.5px;
+                margin: 10px 0;
+                color: var(--mute)
+            }
+
+            .sum div b {
+                color: var(--ink);
+                font-weight: 500
+            }
+
+            .btn {
+                all: unset;
+                cursor: pointer;
+                box-sizing: border-box;
+                background: var(--accent);
+                color: var(--accent-ink);
+                font-weight: 600;
+                padding: 12px 22px;
+                margin-top: 18px
+            }
+
+            .btn:focus-visible {
+                outline: 3px solid var(--ink);
+                outline-offset: 2px
+            }
+
+            .hint {
+                font-size: 13.5px;
+                color: var(--mute);
+                margin: 4px 0 0
+            }
+
+            .ok {
+                border: 1px solid var(--ok);
+                padding: 14px;
+                margin-top: 20px;
+                max-width: 560px
+            }
+
+            @media (max-width: 780px) {
+                .wrap {
+                    grid-template-columns:1fr;
+                    gap: 20px
+                }
+
+                .draw {
+                    position: static;
+                    max-width: 340px
+                }
+            }
+
+            @media (prefers-reduced-motion:reduce) {
+                svg .hl {
+                    transition: none
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="top">
+            <span>
+                <b>Haadam Consultancy</b> &middot;independent building surveyor
+            </span>
+            <span>Symptom guide (prototype)</span>
+        </div>
+        <main class="wrap">
+            <aside class="draw" aria-hidden="true">
+                <svg viewBox="0 0 320 300" role="img" aria-label="Drawing of a house elevation">
+                    <defs>
+                        <pattern id="gr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                            <line x1="0" y1="0" x2="0" y2="8" stroke="#9FB0BE" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect x="10" y="270" width="300" height="16" fill="url(#gr)"/>
+                    <line class="ln" x1="10" y1="270" x2="310" y2="270"/>
+                    <rect class="ln" x="50" y="130" width="200" height="140"/>
+                    <polyline class="ln" points="35,138 150,50 265,138"/>
+                    <line class="ln" x1="35" y1="138" x2="265" y2="138"/>
+                    <rect class="ln" x="205" y="58" width="22" height="40"/>
+                    <g class="thin">
+                        <line x1="52" y1="125" x2="148" y2="56"/>
+                        <line x1="70" y1="132" x2="150" y2="75"/>
+                        <line x1="248" y1="125" x2="152" y2="56"/>
+                        <line x1="230" y1="132" x2="150" y2="75"/>
+                    </g>
+                    <rect class="ln" x="80" y="170" width="50" height="50"/>
+                    <line class="thin" x1="105" y1="170" x2="105" y2="220"/>
+                    <line class="thin" x1="80" y1="195" x2="130" y2="195"/>
+                    <rect class="ln" x="185" y="200" width="40" height="70"/>
+                    <circle cx="217" cy="238" r="2" fill="var(--ink)"/>
+                    <g class="hl" id="hl-crack">
+                        <path class="mk" d="M80 170 L70 156 L77 148 L65 136 L69 131"/>
+                    </g>
+                    <g class="hl" id="hl-damp">
+                        <rect class="wash" x="50" y="244" width="200" height="26"/>
+                        <path class="mk" d="M50 244 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>
+                    </g>
+                    <g class="hl" id="hl-leak">
+                        <path class="mk2" d="M120 138 V166 M150 138 V152 M235 138 V196"/>
+                        <circle cx="120" cy="170" r="3" fill="var(--accent)"/>
+                        <circle cx="235" cy="200" r="3" fill="var(--accent)"/>
+                    </g>
+                    <g class="hl" id="hl-roof">
+                        <polyline class="mk2" points="28,144 150,40 272,144"/>
+                        <rect class="mk2" x="199" y="50" width="34" height="54"/>
+                    </g>
+                    <g class="hl" id="hl-quote">
+                        <g class="mk2">
+                            <line x1="50" y1="292" x2="250" y2="292"/>
+                            <line x1="50" y1="286" x2="50" y2="298"/>
+                            <line x1="250" y1="286" x2="250" y2="298"/>
+                            <line x1="282" y1="50" x2="282" y2="270"/>
+                            <line x1="276" y1="50" x2="288" y2="50"/>
+                            <line x1="276" y1="270" x2="288" y2="270"/>
+                        </g>
+                    </g>
+                </svg>
+                <p id="cap">Choose what you’re seeing and the drawing will mark where it usually shows up.</p>
+            </aside>
+            <section id="panel" aria-live="polite"></section>
+        </main>
+        <script>
+            var S = {
+                crack: {
+                    label: "Cracks in walls or masonry",
+                    sub: "Settlement, movement, or just paint?",
+                    cap: "Cracks often start at the corners of windows and doors, where the wall is weakest.",
+                    q: [{
+                        p: "How wide is the widest crack?",
+                        o: [["Hairline, no wider than a pencil line", 0, ["fine"]], ["A visible gap, up to about 5 mm", 1, []], ["Wider than 5 mm", 3, ["wide"]]]
+                    }, {
+                        p: "What does it look like?",
+                        o: [["Diagonal, running from a window or door corner", 1, ["found"]], ["Stepped, following the mortar joints", 1, ["move"]], ["Horizontal, along a line of bricks", 2, ["lat"]], ["Vertical, or fine and random", 0, ["fine"]]]
+                    }, {
+                        p: "Has it changed?",
+                        o: [["It appeared suddenly or is clearly growing", 2, ["active"]], ["It has been there for years, unchanged", 0, ["old"]], ["I’m not sure", 1, []]]
+                    }],
+                    c: {
+                        fine: ["Surface or shrinkage cracking", "Fine cracks in plaster or paint are often cosmetic, caused by drying out or normal seasonal movement."],
+                        found: ["Foundation movement or settlement", "Diagonal cracking near openings can point to ground movement, for example clay shrinking near trees or leaking drains. The question is whether it is old or still happening."],
+                        move: ["Differential or thermal movement", "Stepped cracking can come from building movement or temperature change, and sometimes from past alterations or a failed lintel."],
+                        lat: ["Sideways pressure on the wall", "Horizontal cracking is less common and worth a proper look. It can relate to wall ties, roof loads or ground pressure."],
+                        wide: ["Significant movement", "Wider cracks are more likely to mean real movement and deserve prompt attention."],
+                        active: ["Movement that may still be happening", "A crack that is new or growing matters more than a stable old one. Monitoring it is often the first step."],
+                        old: ["Old movement that has probably settled", "Cracks that haven’t changed for years are often historic, though that should be confirmed by monitoring, not assumed."]
+                    },
+                    now: ["Photograph the crack with a coin or ruler beside it, and date the photo.", "Mark the ends of the crack in pencil with the date to see whether it grows.", "Don’t fill or repoint until the cause is known. It can hide evidence and the crack often returns."]
+                },
+                damp: {
+                    label: "Damp and mould",
+                    sub: "Condensation, rising damp, or something else?",
+                    cap: "Low-level damp tends to leave a tide mark. Condensation shows in corners and on cold surfaces.",
+                    q: [{
+                        p: "Where do you see it?",
+                        o: [["Low on ground-floor walls, often with a tide mark", 2, ["rising"]], ["Corners, behind furniture, around windows", 1, ["cond"]], ["Brown stains on ceilings or upper walls", 2, ["leak"]], ["Only in the bathroom or kitchen", 0, ["cond"]]]
+                    }, {
+                        p: "When is it worst?",
+                        o: [["Cold mornings or winter, with wet windows", 0, ["cond"]], ["After rain", 1, ["pen"]], ["All year round, no change", 1, ["rising"]], ["After using a shower, tap or heating", 1, ["leak"]]]
+                    }, {
+                        p: "How much is affected?",
+                        o: [["A small patch", 0, []], ["Several areas or rooms", 1, []], ["Large areas, or mould that keeps coming back", 2, ["wide"]]]
+                    }],
+                    c: {
+                        cond: ["Condensation", "The most common cause of mould. Warm, moist air meets a cold surface. Ventilation, heating and moisture sources are the first things to look at."],
+                        rising: ["Moisture from the ground", "Low-level damp can come from failed damp-proofing, raised external ground or defective floors. It is also often misdiagnosed, so confirm it before paying for treatment."],
+                        leak: ["A leak from plumbing, roof or gutters", "Staining that spreads, or that follows use of water, often means a leak above or behind the surface."],
+                        pen: ["Water coming through the wall", "Defective pointing, render, gutters or flashings can let rain through, especially in exposed walls."],
+                        wide: ["A wider moisture problem", "Widespread or recurring mould suggests an ongoing source or poor ventilation. It is worth prioritising, particularly if anyone at home has breathing difficulties."]
+                    },
+                    now: ["Photograph each affected area and note the date and the weather.", "Ventilate when cooking and showering, and keep furniture a little way from external walls.", "Hold off on damp-proofing treatments or injection quotes until the cause is confirmed."]
+                },
+                leak: {
+                    label: "Leaks and water ingress",
+                    sub: "Water getting in, and nobody agrees where from?",
+                    cap: "Water often travels some way from where it enters, so the stain is rarely the source.",
+                    q: [{
+                        p: "Where does the water appear?",
+                        o: [["Ceiling or upper wall", 2, ["roofl"]], ["Wall, during or after rain", 1, ["pen"]], ["Around a window or door", 1, ["open"]], ["Lowest floor or basement", 2, ["below"]]]
+                    }, {
+                        p: "When does it happen?",
+                        o: [["Only in heavy rain", 0, ["rain"]], ["After using water, such as a bath or washing machine", 2, ["plumb"]], ["All the time, whatever the weather", 2, ["plumb"]]]
+                    }, {
+                        p: "What is happening right now?",
+                        o: [["Water is actively dripping or running", 3, ["active"]], ["There is damp or a stain, but nothing dripping", 1, []], ["It happened once and has dried", 0, []]]
+                    }],
+                    c: {
+                        roofl: ["A roof, flashing or gutter defect", "Stains on ceilings or upper walls often trace back to a point on the roof or a blocked gutter."],
+                        pen: ["Water getting through the wall", "Defective pointing, render, cills or gutters can let water through in wet weather."],
+                        open: ["Failed seals, cills or flashing details", "Water around openings often comes from deteriorated seals, cills or the detailing above."],
+                        below: ["Groundwater, drainage or ground levels", "Water at low level can link to external ground levels, drainage or tanking, and needs a proper look."],
+                        rain: ["Weather-related entry", "Problems that come and go with rain usually point to the outside of the building rather than the plumbing."],
+                        plumb: ["A plumbing or drainage leak", "Leaks that follow use of water, or ignore the weather, often come from pipes, appliances or drains."],
+                        active: ["An active leak", "Control the water first, investigate second."]
+                    },
+                    now: ["If water is near electrics or light fittings, switch off at the consumer unit and call an electrician.", "Control the water: isolate a leaking pipe, and use a bucket or sheeting to protect belongings.", "Photograph the source and the damage for your records and any insurance claim, and note when it happens."]
+                },
+                roof: {
+                    label: "Roof and external problems",
+                    sub: "Slipped tiles, failing pointing, overflowing gutters.",
+                    cap: "Roof edges, chimneys and gutters are the most common places for water to get in.",
+                    q: [{
+                        p: "What have you noticed?",
+                        o: [["Slipped or missing tiles or slates", 2, ["tiles"]], ["Loose or crumbling pointing or brickwork", 1, ["brick"]], ["Gutters or downpipes overflowing or leaking", 1, ["gutter"]], ["Chimney or flashing problems", 2, ["flash"]]]
+                    }, {
+                        p: "How did you spot it?",
+                        o: [["From the ground", 0, []], ["From the loft or inside", 2, ["inside"]], ["After a storm", 1, []]]
+                    }, {
+                        p: "Is water getting in?",
+                        o: [["Yes", 3, ["ingress"]], ["No", 0, []], ["I’m not sure", 1, []]]
+                    }],
+                    c: {
+                        tiles: ["Displaced roof coverings", "Often caused by storms, age or failed fixings. Exposed felt or boarding lets water in quickly."],
+                        brick: ["Weathered mortar or masonry", "Deteriorated pointing can let water in and, over time, weaken the wall. The wrong repair mortar can cause further damage."],
+                        gutter: ["Blocked or failed rainwater goods", "Overflowing gutters soak walls and are a very common hidden cause of damp."],
+                        flash: ["Failed flashing or chimney defects", "Flashings and chimney junctions are common leak points and are best checked at close range."],
+                        inside: ["A defect visible from inside", "Daylight, damp or staining in the loft suggests the roof covering has been breached."],
+                        ingress: ["Active water entry", "If water is getting in, temporary protection and a prompt look are worth arranging."]
+                    },
+                    now: ["Don’t go on the roof. Photograph from the ground with a zoom, or from a window.", "Keep gutters clear only where you can reach them safely from the ground.", "If water is entering, protect the area inside and note when it happens."]
+                },
+                quote: {
+                    label: "A quote I’m unsure about",
+                    sub: "Get an independent view before you commit.",
+                    cap: "An independent view separates the diagnosis from the price.",
+                    ct: "Questions worth asking",
+                    ul: ["Low risk", "Get a second view", "Pause before you commit"],
+                    ux: ["You’re in a good position to compare options.", "A second opinion is worth having before you agree.", "Please pause before you agree to anything."],
+                    q: [{
+                        p: "What has been proposed?",
+                        o: [["Chemical damp-proofing or injection", 1, ["dpc"]], ["Structural work, such as underpinning or rebuilding", 2, ["struct"]], ["Roof or major external repairs", 1, ["ext"]], ["Something else", 1, []]]
+                    }, {
+                        p: "What do the opinions say?",
+                        o: [["I only have one quote", 1, ["one"]], ["I have several, and they disagree", 2, ["disagree"]], ["I have several, and they agree", 0, []]]
+                    }, {
+                        p: "Are you being pushed to decide?",
+                        o: [["Yes, there’s a deadline or a discount", 2, ["push"]], ["No pressure", 0, []]]
+                    }],
+                    c: {
+                        dpc: ["Has the damp diagnosis been confirmed?", "Chemical treatment is often proposed for damp that has another cause. Ask what readings or evidence support it."],
+                        struct: ["What evidence supports structural work?", "Ask for a written explanation of the cause, whether movement is ongoing, and whether monitoring was considered first."],
+                        ext: ["Is the cause and scope clear?", "Ask what is causing the defect and whether a smaller repair would solve it."],
+                        one: ["Is one quote enough?", "A single opinion from the firm doing the work is not independent. Ask for the diagnosis separately from the price."],
+                        disagree: ["Why do the opinions differ?", "Different diagnoses usually mean the cause hasn’t been established. That is what an independent investigation is for."],
+                        push: ["Is the time pressure real?", "Most building defects allow time for a second opinion. Pressure to commit quickly is a reason to pause."]
+                    },
+                    now: ["Ask each contractor for their diagnosis in writing, separate from the price.", "Don’t pay a deposit or sign until you’ve had an independent view.", "Send over the quotes and any survey reports for a remote review."]
+                }
+            };
+            var keys = ["crack", "damp", "leak", "roof", "quote"]
+              , st = {
+                sym: null,
+                ans: []
+            }
+              , panel = document.getElementById("panel")
+              , cap = document.getElementById("cap");
+            var DEF = "Choose what you’re seeing and the drawing will mark where it usually shows up.";
+            function hl(k) {
+                ["crack", "damp", "leak", "roof", "quote"].forEach(function(x) {
+                    document.getElementById("hl-" + x).classList.toggle("on", x === k)
+                });
+                cap.textContent = k && S[k] ? S[k].cap : DEF
+            }
+            function put(h) {
+                panel.innerHTML = h;
+                var f = panel.querySelector("h1,h2");
+                if (f) {
+                    f.setAttribute("tabindex", "-1");
+                    if (st.sym || st.shown)
+                        f.focus({
+                            preventScroll: false
+                        })
+                }
+                st.shown = 1
+            }
+            function home() {
+                st.sym = null;
+                st.ans = [];
+                hl(null);
+                put('<h1>What are you seeing?</h1><p class="lead">Pick the closest match, answer three quick questions, and get a plain-English idea of what could be going on and what to do next.</p><ul class="rows">' + keys.map(function(k) {
+                    return '<li><button data-sym="' + k + '"><span class="t">' + S[k].label + '</span><span class="s">' + S[k].sub + '</span></button></li>'
+                }).join("") + '<li><button data-sym="other"><span class="t">Something else</span><span class="s">Describe it and send photos.</span></button></li></ul>')
+            }
+            function ask() {
+                var s = S[st.sym]
+                  , i = st.ans.length
+                  , q = s.q[i];
+                put('<p class="step">Question ' + (i + 1) + ' of ' + s.q.length + '</p><h2>' + q.p + '</h2>' + q.o.map(function(o, j) {
+                    return '<button class="opt" data-ans="' + j + '">' + o[0] + '</button>'
+                }).join("") + '<p><button class="link" data-back="1">' + (i ? "Back" : "Choose a different problem") + '</button></p>')
+            }
+            function formHtml(lines) {
+                return '<div class="form"><h3 style="margin-top:20px">Send this to Haadam</h3><div class="sum">' + lines.map(function(l) {
+                    return '<div>' + l + '</div>'
+                }).join("") + '</div><form id="f" novalidate><label for="n">Your name</label><input id="n" type="text" autocomplete="name"><label for="e">Email</label><input id="e" type="email" autocomplete="email"><label for="m">Anything else I should know? (optional)</label><textarea id="m" rows="3"></textarea><label for="p">Photos (optional)</label><input id="p" type="file" accept="image/*" multiple><p class="hint">Prototype only: nothing is uploaded or sent.</p><button class="btn" type="submit">Send my enquiry</button></form><p class="hint">I’ll reply within [one working day]. No obligation, and your details are never passed to a contractor.</p></div>'
+            }
+            function other() {
+                hl(null);
+                put('<h1>Tell me what’s happening</h1><p class="lead">Describe the problem in your own words and attach photos. I’ll tell you quickly whether a visit is needed.</p>' + formHtml(["<b>Concern:</b> Something else"]) + '<p><button class="link" data-reset="1">Start again</button></p>')
+            }
+            function result() {
+                var s = S[st.sym]
+                  , u = 0
+                  , ks = []
+                  , lines = ["<b>Concern:</b> " + s.label];
+                st.ans.forEach(function(a, i) {
+                    var o = s.q[i].o[a];
+                    u += o[1];
+                    o[2].forEach(function(c) {
+                        if (ks.indexOf(c) < 0)
+                            ks.push(c)
+                    });
+                    lines.push("<b>" + s.q[i].p + "</b> " + o[0])
+                });
+                var lv = u <= 1 ? 0 : u <= 4 ? 1 : 2
+                  , ul = s.ul || ["Low priority", "Worth acting on soon", "High priority"]
+                  , ux = s.ux || ["Nothing here suggests an emergency, but it’s worth keeping a record.", "Worth having someone look at it before it gets worse.", "Don’t leave this for long. Get it investigated and protect the area in the meantime."];
+                var cs = ks.slice(0, 3).map(function(k) {
+                    var c = s.c[k];
+                    return '<div class="cause"><b>' + c[0] + '</b><span>' + c[1] + '</span></div>'
+                }).join("") || '<div class="cause"><b>Not enough to say yet</b><span>Your answers don’t point clearly in one direction. A few photos would help narrow it down.</span></div>';
+                put('<div class="res lv' + lv + '"><p class="step">Your result</p><div class="gauge" aria-hidden="true"><i class="f"></i><i class="' + (lv > 0 ? "f" : "") + '"></i><i class="' + (lv > 1 ? "f" : "") + '"></i></div><h2 class="lab">' + ul[lv] + '</h2><p>' + ux[lv] + '</p><h3>' + (s.ct || "What it could be") + '</h3>' + cs + '<h3>What to do now</h3><ul class="now">' + s.now.map(function(x) {
+                    return "<li>" + x + "</li>"
+                }).join("") + '</ul><p class="note">This is a general guide based on your answers, not a diagnosis. Causes can only be confirmed by inspecting the building.</p></div>' + formHtml(lines) + '<p><button class="link" data-reset="1">Start again</button></p>');
+            }
+            panel.addEventListener("click", function(e) {
+                var b = e.target.closest("button");
+                if (!b)
+                    return;
+                if (b.dataset.sym) {
+                    st.sym = b.dataset.sym;
+                    st.ans = [];
+                    if (st.sym === "other") {
+                        other();
+                        return
+                    }
+                    hl(st.sym);
+                    ask()
+                } else if (b.dataset.ans !== undefined) {
+                    st.ans.push(+b.dataset.ans);
+                    if (st.ans.length < S[st.sym].q.length)
+                        ask();
+                    else
+                        result()
+                } else if (b.dataset.back) {
+                    if (st.ans.length) {
+                        st.ans.pop();
+                        ask()
+                    } else
+                        home()
+                } else if (b.dataset.reset) {
+                    home();
+                    window.scrollTo(0, 0)
+                }
+            });
+            panel.addEventListener("submit", function(e) {
+                e.preventDefault();
+                var n = (document.getElementById("n").value || "").trim()
+                  , f = document.getElementById("f");
+                var o = document.createElement("div");
+                o.className = "ok";
+                o.setAttribute("role", "status");
+                o.textContent = "Thanks" + (n ? ", " + n : "") + ". On the live site, this would send your answers and photos to Haadam, and you’d hear back within [one working day].";
+                f.replaceWith(o)
+            });
+            home();
+        </script>
+    </body>
+</html>
